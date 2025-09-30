@@ -35,7 +35,7 @@ const Layout = ({ children }: LayoutProps) => {
   const navItems = [
     { path: '/', label: 'Overview', icon: LayoutDashboard, roles: ['admin', 'fleet_manager', 'maintenance', 'finance'] },
     { path: '/dashboard/trips', label: 'Trips & Utilization', icon: Route, roles: ['admin', 'fleet_manager', 'finance'] },
-    { path: '/dashboard/maintenance', label: 'Maintenance', icon: Wrench, roles: ['admin', 'fleet_manager', 'maintenance'] },
+    { path: '/maintenance', label: 'Maintenance', icon: Wrench, roles: ['admin', 'fleet_manager', 'maintenance'] },
     { path: '/vehicles', label: 'Vehicles', icon: TruckIcon, roles: ['admin', 'fleet_manager', 'maintenance'] },
     { path: '/drivers', label: 'Drivers', icon: Users, roles: ['admin', 'fleet_manager'] },
     { path: '/fuel', label: 'Fuel', icon: Fuel, roles: ['admin', 'fleet_manager', 'finance'] },
