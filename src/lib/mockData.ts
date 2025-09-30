@@ -7,6 +7,7 @@ export interface Vehicle {
   year: number;
   status: 'active' | 'maintenance' | 'inactive';
   lastServiceDate: string;
+  fleetId: string;
   lat?: number;
   lng?: number;
 }
@@ -17,6 +18,7 @@ export interface Driver {
   licenseNumber: string;
   contact: string;
   assignedVehicleId: string | null;
+  fleetId: string;
 }
 
 export interface Trip {
@@ -40,6 +42,26 @@ export interface MaintenanceRecord {
   vendorId: string;
 }
 
+export interface FuelRecord {
+  fuelId: string;
+  vehicleId: string;
+  date: string;
+  fuelVolume: number;
+  cost: number;
+  supplierId: string;
+}
+
+export interface CustomerOrder {
+  orderId: string;
+  customerId: string;
+  deliveryAddress: string;
+  orderStatus: 'pending' | 'in-transit' | 'delivered' | 'cancelled';
+  scheduledDelivery: string;
+  actualDelivery: string | null;
+  driverId: string | null;
+  vehicleId: string | null;
+}
+
 export interface User {
   userId: string;
   username: string;
@@ -47,22 +69,24 @@ export interface User {
   role: 'admin' | 'fleet_manager' | 'driver' | 'customer' | 'maintenance' | 'finance';
   name: string;
   contact: string;
+  fleetId?: string;
+  driverId?: string;
 }
 
 // Seed data
 export const mockVehicles: Vehicle[] = [
-  { vehicleId: 'V001', licensePlate: 'ABC-1234', model: 'Ford Transit', year: 2022, status: 'active', lastServiceDate: '2024-01-15', lat: 40.7128, lng: -74.0060 },
-  { vehicleId: 'V002', licensePlate: 'DEF-5678', model: 'Mercedes Sprinter', year: 2023, status: 'active', lastServiceDate: '2024-02-10', lat: 40.7580, lng: -73.9855 },
-  { vehicleId: 'V003', licensePlate: 'GHI-9012', model: 'Chevrolet Express', year: 2021, status: 'maintenance', lastServiceDate: '2024-03-01', lat: 40.7489, lng: -73.9680 },
-  { vehicleId: 'V004', licensePlate: 'JKL-3456', model: 'RAM ProMaster', year: 2023, status: 'active', lastServiceDate: '2024-01-20', lat: 40.7614, lng: -73.9776 },
-  { vehicleId: 'V005', licensePlate: 'MNO-7890', model: 'Ford F-150', year: 2022, status: 'active', lastServiceDate: '2024-02-28', lat: 40.7306, lng: -73.9352 },
+  { vehicleId: 'V001', licensePlate: 'ABC-1234', model: 'Ford Transit', year: 2022, status: 'active', lastServiceDate: '2024-01-15', fleetId: 'F001', lat: 40.7128, lng: -74.0060 },
+  { vehicleId: 'V002', licensePlate: 'DEF-5678', model: 'Mercedes Sprinter', year: 2023, status: 'active', lastServiceDate: '2024-02-10', fleetId: 'F001', lat: 40.7580, lng: -73.9855 },
+  { vehicleId: 'V003', licensePlate: 'GHI-9012', model: 'Chevrolet Express', year: 2021, status: 'maintenance', lastServiceDate: '2024-03-01', fleetId: 'F002', lat: 40.7489, lng: -73.9680 },
+  { vehicleId: 'V004', licensePlate: 'JKL-3456', model: 'RAM ProMaster', year: 2023, status: 'active', lastServiceDate: '2024-01-20', fleetId: 'F001', lat: 40.7614, lng: -73.9776 },
+  { vehicleId: 'V005', licensePlate: 'MNO-7890', model: 'Ford F-150', year: 2022, status: 'active', lastServiceDate: '2024-02-28', fleetId: 'F002', lat: 40.7306, lng: -73.9352 },
 ];
 
 export const mockDrivers: Driver[] = [
-  { driverId: 'D001', name: 'John Smith', licenseNumber: 'DL123456', contact: 'john@mercury.com', assignedVehicleId: 'V001' },
-  { driverId: 'D002', name: 'Sarah Johnson', licenseNumber: 'DL234567', contact: 'sarah@mercury.com', assignedVehicleId: 'V002' },
-  { driverId: 'D003', name: 'Michael Brown', licenseNumber: 'DL345678', contact: 'michael@mercury.com', assignedVehicleId: 'V004' },
-  { driverId: 'D004', name: 'Emily Davis', licenseNumber: 'DL456789', contact: 'emily@mercury.com', assignedVehicleId: 'V005' },
+  { driverId: 'D001', name: 'John Smith', licenseNumber: 'DL123456', contact: 'john@mercury.com', assignedVehicleId: 'V001', fleetId: 'F001' },
+  { driverId: 'D002', name: 'Sarah Johnson', licenseNumber: 'DL234567', contact: 'sarah@mercury.com', assignedVehicleId: 'V002', fleetId: 'F001' },
+  { driverId: 'D003', name: 'Michael Brown', licenseNumber: 'DL345678', contact: 'michael@mercury.com', assignedVehicleId: 'V004', fleetId: 'F001' },
+  { driverId: 'D004', name: 'Emily Davis', licenseNumber: 'DL456789', contact: 'emily@mercury.com', assignedVehicleId: 'V005', fleetId: 'F002' },
 ];
 
 export const mockTrips: Trip[] = [
@@ -80,10 +104,24 @@ export const mockMaintenance: MaintenanceRecord[] = [
   { maintenanceId: 'M004', vehicleId: 'V004', serviceDate: '2024-01-20', serviceType: 'Tire Rotation', partsUsed: 'None', cost: 65.00, vendorId: 'VND003' },
 ];
 
+export const mockFuel: FuelRecord[] = [
+  { fuelId: 'F001', vehicleId: 'V001', date: '2024-03-10', fuelVolume: 45.5, cost: 182.00, supplierId: 'SUP001' },
+  { fuelId: 'F002', vehicleId: 'V002', date: '2024-03-12', fuelVolume: 52.3, cost: 209.20, supplierId: 'SUP001' },
+  { fuelId: 'F003', vehicleId: 'V004', date: '2024-03-14', fuelVolume: 38.7, cost: 154.80, supplierId: 'SUP002' },
+  { fuelId: 'F004', vehicleId: 'V005', date: '2024-03-15', fuelVolume: 61.2, cost: 244.80, supplierId: 'SUP001' },
+];
+
+export const mockOrders: CustomerOrder[] = [
+  { orderId: 'O001', customerId: 'C001', deliveryAddress: '123 Main St, New York, NY', orderStatus: 'delivered', scheduledDelivery: '2024-03-14T10:00:00', actualDelivery: '2024-03-14T10:15:00', driverId: 'D001', vehicleId: 'V001' },
+  { orderId: 'O002', customerId: 'C002', deliveryAddress: '456 Oak Ave, Brooklyn, NY', orderStatus: 'in-transit', scheduledDelivery: '2024-03-15T14:00:00', actualDelivery: null, driverId: 'D003', vehicleId: 'V004' },
+  { orderId: 'O003', customerId: 'C003', deliveryAddress: '789 Pine Rd, Queens, NY', orderStatus: 'pending', scheduledDelivery: '2024-03-16T09:00:00', actualDelivery: null, driverId: null, vehicleId: null },
+  { orderId: 'O004', customerId: 'C001', deliveryAddress: '321 Elm St, Bronx, NY', orderStatus: 'delivered', scheduledDelivery: '2024-03-13T11:00:00', actualDelivery: '2024-03-13T11:30:00', driverId: 'D002', vehicleId: 'V002' },
+];
+
 export const mockUsers: User[] = [
   { userId: 'U001', username: 'admin@mercury.com', password: 'admin123', role: 'admin', name: 'Admin User', contact: 'admin@mercury.com' },
-  { userId: 'U002', username: 'manager@mercury.com', password: 'manager123', role: 'fleet_manager', name: 'Fleet Manager', contact: 'manager@mercury.com' },
-  { userId: 'U003', username: 'driver@mercury.com', password: 'driver123', role: 'driver', name: 'John Smith', contact: 'john@mercury.com' },
+  { userId: 'U002', username: 'manager@mercury.com', password: 'manager123', role: 'fleet_manager', name: 'Fleet Manager', contact: 'manager@mercury.com', fleetId: 'F001' },
+  { userId: 'U003', username: 'driver@mercury.com', password: 'driver123', role: 'driver', name: 'John Smith', contact: 'john@mercury.com', fleetId: 'F001', driverId: 'D001' },
   { userId: 'U004', username: 'customer@mercury.com', password: 'customer123', role: 'customer', name: 'Customer User', contact: 'customer@mercury.com' },
   { userId: 'U005', username: 'maintenance@mercury.com', password: 'maint123', role: 'maintenance', name: 'Maintenance User', contact: 'maintenance@mercury.com' },
   { userId: 'U006', username: 'finance@mercury.com', password: 'finance123', role: 'finance', name: 'Finance User', contact: 'finance@mercury.com' },

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import Layout from '@/components/Layout';
 import KPICard from '@/components/KPICard';
-import { getTripsAnalytics, mockTrips, mockVehicles, mockDrivers } from '@/lib/mockData';
+import { getTripsAnalytics, mockDrivers } from '@/lib/mockData';
+import { getFilteredVehicles, getFilteredTrips } from '@/lib/dataFilters';
 import { Route, Clock, TrendingUp, Activity } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,11 +22,13 @@ const TripsUtilization = () => {
   const [dateTo, setDateTo] = useState('2024-03-31');
   const [selectedVehicle, setSelectedVehicle] = useState('all');
 
+  const vehicles = getFilteredVehicles();
+  const trips = getFilteredTrips();
   const analytics = getTripsAnalytics();
   
   const filteredTrips = selectedVehicle === 'all' 
-    ? mockTrips 
-    : mockTrips.filter(t => t.vehicleId === selectedVehicle);
+    ? trips 
+    : trips.filter(t => t.vehicleId === selectedVehicle);
 
   const completedTrips = filteredTrips.filter(t => t.status === 'completed');
   const avgDistance = completedTrips.reduce((sum, t) => sum + t.distance, 0) / completedTrips.length || 0;
@@ -36,7 +39,7 @@ const TripsUtilization = () => {
   }));
 
   const getDriver = (driverId: string) => mockDrivers.find(d => d.driverId === driverId);
-  const getVehicle = (vehicleId: string) => mockVehicles.find(v => v.vehicleId === vehicleId);
+  const getVehicle = (vehicleId: string) => vehicles.find(v => v.vehicleId === vehicleId);
 
   return (
     <Layout>
@@ -79,7 +82,7 @@ const TripsUtilization = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Vehicles</SelectItem>
-                    {mockVehicles.map(v => (
+                    {vehicles.map(v => (
                       <SelectItem key={v.vehicleId} value={v.vehicleId}>
                         {v.licensePlate} - {v.model}
                       </SelectItem>

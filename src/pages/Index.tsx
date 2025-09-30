@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import KPICard from '@/components/KPICard';
 import { getCurrentUser } from '@/lib/auth';
-import { mockVehicles, mockTrips, mockMaintenance, getTripsAnalytics } from '@/lib/mockData';
+import { mockVehicles, getTripsAnalytics } from '@/lib/mockData';
+import { getFilteredVehicles, getFilteredTrips, getFilteredMaintenance } from '@/lib/dataFilters';
 import { TruckIcon, Route, Wrench, Activity } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -21,9 +22,14 @@ const Index = () => {
     return null;
   }
 
+  const vehicles = getFilteredVehicles();
+  const trips = getFilteredTrips();
+  const maintenance = getFilteredMaintenance();
+  
   const analytics = getTripsAnalytics();
-  const activeVehicles = mockVehicles.filter(v => v.status === 'active').length;
-  const totalMaintenanceCost = mockMaintenance.reduce((sum, m) => sum + m.cost, 0);
+  const activeVehicles = vehicles.filter(v => v.status === 'active').length;
+  const totalMaintenanceCost = maintenance.reduce((sum, m) => sum + m.cost, 0);
+  const activeTrips = trips.filter(t => t.status === 'in-progress').length;
 
   return (
     <Layout>
@@ -37,15 +43,15 @@ const Index = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <KPICard
             title="Total Vehicles"
-            value={mockVehicles.length}
+            value={vehicles.length}
             icon={TruckIcon}
             subtitle={`${activeVehicles} active`}
           />
           <KPICard
             title="Active Trips"
-            value={analytics.activeTrips}
+            value={activeTrips}
             icon={Route}
-            subtitle={`${analytics.totalTrips} total trips`}
+            subtitle={`${trips.length} total trips`}
           />
           <KPICard
             title="Fleet Utilization"
@@ -68,8 +74,8 @@ const Index = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {mockTrips.slice(0, 5).map((trip) => {
-                const vehicle = mockVehicles.find(v => v.vehicleId === trip.vehicleId);
+              {trips.slice(0, 5).map((trip) => {
+                const vehicle = vehicles.find(v => v.vehicleId === trip.vehicleId);
                 return (
                   <div key={trip.tripId} className="flex items-center justify-between py-3 border-b border-border last:border-0">
                     <div className="flex items-center gap-4">

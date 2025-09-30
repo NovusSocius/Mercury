@@ -8,6 +8,8 @@ export interface AuthUser {
   role: UserRole;
   name: string;
   contact: string;
+  fleetId?: string;
+  driverId?: string;
 }
 
 // Mock authentication
@@ -20,6 +22,8 @@ export const login = (username: string, password: string): AuthUser | null => {
       role: user.role,
       name: user.name,
       contact: user.contact,
+      fleetId: user.fleetId,
+      driverId: user.driverId,
     };
     localStorage.setItem('mercury_user', JSON.stringify(authUser));
     return authUser;
